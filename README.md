@@ -354,7 +354,7 @@ para evitar que dos usuarios adquieran el mismo ejemplar físico a la vez y prev
     1. Se registra el `Pedido` en estado `ENVIADO` con código de seguimiento `"PQ84920192ES"` e `/importeTotal = 650.00 €`.
     2. Se crea la `LineaPedido` con `cantidadComprada = 1` y `precioUnitarioCongelado = 650.00 €`.
     3. El `EjemplarEnVenta` actualiza su `stockDisponible = 0` y transiciona automáticamente su `estadoPublicacion` a `AGOTADA`.
-    4. 
+    
 <img width="1576" height="1047" alt="image" src="https://github.com/user-attachments/assets/1c2223a2-54a4-454d-baf3-2a4a7f5bdcb5" />
 
 #### Escenario de Prueba 3: Recepción de pedido entregado y emisión de valoración única
