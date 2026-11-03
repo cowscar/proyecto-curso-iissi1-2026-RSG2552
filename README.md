@@ -248,11 +248,23 @@ para tener un justificante histórico de la transacción y gestionar su entrega 
 #### R.N.01. Prohibición de autocompra
 Un usuario registrado no puede añadir al carrito ni adquirir ejemplares en venta publicados por él mismo; el identificador del usuario comprador debe ser estrictamente distinto al identificador del vendedor propietario de la publicación.
 
+**Pruebas de aceptación:**
+  * Un usuario publica un ejemplar en venta e intenta realizar una compra de dicho ejemplar, el sistema muestra un mensaje de error indicando que un vendedor no puede adquirir sus propios artículos.
+  * Un usuario publica un ejemplar en venta y otro usuario realiza una compra de dicho ejemplar, el sistema permite la operación correctamente al tratarse de otro usuario distinto al que publico el ejemplar.
+
 #### R.N.02. Inmutabilidad del precio de compra
 El precio unitario registrado en una línea de pedido debe capturar y congelar el valor exacto de la publicación en el momento en que se formaliza el pago, así, si el vendedor modifica el precio original, el de la línea de pedido ya creada no se ve afectado.
 
+**Pruebas de aceptación:**
+  * Un usuario adquiere un ejemplar con un precio unitario, quedando registrado en la línea de pedido. El vendedor modifica el precio unitario. El precio de la línea de pedido sigue siendo el mismo, ya que el sistema ha mantenido el precio igual que antes de ser modificado.
+
 #### R.N.03. Control de stock y agotamiento de oferta
 La cantidad solicitada de un artículo no puede superar el stock disponible de la publicación. Tras confirmarse el pago, el stock se reduce de forma automática según las unidades compradas; si el stock resultante es cero, la publicación pasa inmediatamente al estado de "Agotada", ocultándose del catálogo.
+
+**Pruebas de aceptación:**
+  * Un usuario comprador añade al carrito más unidades de las disponibles de un ejemplar. El sistema muestra un mensaje de error indicando que el stock solicitado supera al disponible.
+  * Un usuario comprador añade al carrito una cantidad de unidades de un ejemplar, sin agotar el stock de este. El sistema reduce el número de unidades del ejemplar, pero no modifica el estado a "Agotado".
+  * Un usuario comprador añade al carrito una cantidad de unidades de un ejemplar, agotando el stock de este. El sistema reduce el número de unidades del ejemplar a 0, cambiando el estado a "Agotado".
 
 #### R.N.04. Elegibilidad y unicidad de valoraciones
 Únicamente el usuario que figura como comprador puede emitir una reseña sobre una transacción, siempre que el pedido se encuentre en estado "Entregado". Además, el sistema solo permite registrar una única valoración por pedido.
