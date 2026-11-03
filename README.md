@@ -268,9 +268,18 @@ La cantidad solicitada de un artículo no puede superar el stock disponible de l
 
 #### R.N.04. Elegibilidad y unicidad de valoraciones
 Únicamente el usuario que figura como comprador puede emitir una reseña sobre una transacción, siempre que el pedido se encuentre en estado "Entregado". Además, el sistema solo permite registrar una única valoración por pedido.
+**Pruebas de aceptación:**
+  * Un usuario comprador intenta emitir una reseña sobre un pedido en estado "Entregado" que no ha sido valorado previamente. El sistema permite registrar la calificación y la reseña correctamente.
+  * Un usuario comprador intenta emitir una reseña sobre un pedido que se encuentra en un estado distinto a "Entregado". El sistema muestra un mensaje de error indicando que solo se pueden valorar pedidos en estado "Entregado".
+  * Un usuario registrado distinto al comprador asignado en el pedido intenta emitir una reseña sobre la transacción. El sistema muestra un mensaje de error indicando que únicamente el comprador del pedido tiene permisos para valorarlo.
+  * Un usuario comprador intenta registrar una segunda valoración sobre un pedido que ya posee una reseña registrada. El sistema muestra un mensaje de error indicando que solo se permite una única valoración por pedido.
 
 #### R.N.05. Unicidad de códigos de certificación
 En los ejemplares publicados como cartas gradeada, el código de certificación asignado por la empresa certificadora oficial (como PSA, BGS o CGC) debe ser único en el sistema, por lo que no pueden existir dos publicaciones activas simultáneas que compartan la misma empresa y el mismo código de certificación.
+**Pruebas de aceptación:**
+  * Un usuario vendedor publica un ejemplar de carta gradeada indicando una empresa certificadora y un código de certificación que no existen en ninguna otra publicación activa. El sistema guarda y publica el artículo correctamente.
+  * Un usuario vendedor intenta publicar una carta gradeada introduciendo la misma empresa certificadora y el mismo código de certificación que ya figura en una publicación activa. El sistema muestra un mensaje de error indicando que dicho código de certificación ya se encuentra registrado.
+  * Un usuario vendedor publica una carta gradeada utilizando un código de certificación existente en el sistema pero perteneciente a una empresa certificadora diferente. El sistema permite la operación al tratarse de una combinación única.
 
 ### 4.2. Mapa de historias de usuario (opcional)
 
