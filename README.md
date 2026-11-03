@@ -315,7 +315,35 @@ para evitar que dos usuarios adquieran el mismo ejemplar físico a la vez y prev
 
 ### 5.2. Escenarios de prueba
 
-- con descripción textual y diagrama de objetos UML.
+#### Escenario de Prueba 1: Catálogo oficial, publicación de ejemplar graduado (Slab) y adición al carrito
+* **Objetivo:** Validar el desacoplamiento entre el catálogo canónico (`Coleccion` y `CartaCatalogo`) y la oferta física (`EjemplarEnVenta`), el registro de credenciales de graduación (`Certificacion` - **R.N.05**) y la selección en el carrito de un comprador distinto al vendedor (**R.N.01** y **R.N.03**).
+* **Descripción textual:**
+  * En el catálogo del sistema se encuentra registrada la colección oficial `"Escarlata y Púrpura - 151"` (código `"MEW"`, lanzada el `2023-09-22` con `165` cartas oficiales), a la cual pertenece la carta `"Charizard ex"` (número `"199/165"`, rareza `ILUSTRACION_ESPECIAL_RARA`, categoría `"Fuego"`).
+  * El usuario vendedor `"pokemaster_sev"` (Óscar Fernández, reputación media `4.9`) publica a la venta un ejemplar físico de dicho `"Charizard ex"` en idioma `ESPANOL`, estado `MINT`, a un precio unitario de `67.00 €` y con `stockDisponible = 1`. Al tratarse de un ejemplar graduado (`esGraduada = true`), lleva asociada su certificación oficial emitida por `"PSA"` con código único `"84920174"` y nota `10.0`.
+  * El usuario comprador `"Pau_tcg"` (Pau Becerra), siendo un usuario distinto al vendedor, selecciona este ejemplar añadiendo `1` unidad a su carrito de la compra, generando un subtotal provisional de `67.00 €`.
+
+<img width="1542" height="1077" alt="image" src="https://github.com/user-attachments/assets/638919e2-0aca-417c-88c9-01df6fb2a468" />
+
+#### Escenario de Prueba 2: Formalización de pedido, agotamiento de stock y congelación histórica de precio
+* **Objetivo:** Validar la creación de un `Pedido` y su `LineaPedido`, comprobando que al comprar la última unidad de un ejemplar su stock pasa a `0` y su estado cambia a `AGOTADA` (**R.N.03**), además de mantener inmutable el `precioUnitarioCongelado` (**R.N.02**).
+* **Descripción textual:**
+  * Sobre la colección `"Cielos Evolutivos"` (`"EVS"`) y la carta `"Umbreon VMAX"` (`"215/203"`), el vendedor `"pokemaster_sev"` tenía publicado un ejemplar *raw* (`esGraduada = false`) en estado `NEAR_MINT` e idioma `INGLES` con una última unidad disponible a `650.00 €`.
+  * El comprador `"danieh_tcg"` formaliza y paga el pedido con fecha `2026-10-25 18:30:00` adquiriendo esa `1` unidad.
+  * Como resultado de la transacción:
+    1. Se registra el `Pedido` en estado `ENVIADO` con código de seguimiento `"PQ84920192ES"` e `/importeTotal = 650.00 €`.
+    2. Se crea la `LineaPedido` con `cantidadComprada = 1` y `precioUnitarioCongelado = 650.00 €`.
+    3. El `EjemplarEnVenta` actualiza su `stockDisponible = 0` y transiciona automáticamente su `estadoPublicacion` a `AGOTADA`.
+    4. 
+<img width="1576" height="1047" alt="image" src="https://github.com/user-attachments/assets/1c2223a2-54a4-454d-baf3-2a4a7f5bdcb5" />
+
+#### Escenario de Prueba 3: Recepción de pedido entregado y emisión de valoración única
+* **Objetivo:** Validar el cierre logístico cuando el pedido alcanza el estado `ENTREGADO` y el comprador emite una reseña que ajusta la reputación del vendedor (**R.N.04**).
+* **Descripción textual:**
+  * El pedido anterior (`pedido501`) realizado por el comprador `"danieh_tcg"` sobre el ejemplar de `"pokemaster_sev"` ha sido recibido en destino, actualizando su `estadoPedido` a `ENTREGADO`.
+  * Cumpliéndose que el pedido está entregado y que `"danieh_tcg"` es su comprador, este registra una `Valoracion` con fecha `2026-10-27 13:00:00`, otorgando una `puntuacion = 5` y el comentario `"Vendedor atractivo y carta bien protegida con sleeve y toploader, estado impecable"`.
+
+<img width="1662" height="957" alt="image" src="https://github.com/user-attachments/assets/2f1bd974-1e2e-442a-8946-40d44c34cb28" />
+
 
 ## 6. Matrices de trazabilidad
 
@@ -347,6 +375,7 @@ para evitar que dos usuarios adquieran el mismo ejemplar físico a la vez y prev
 | **R.N.04** | X | | | | | | X | | X | | | | | | X | X | | | | X | |
 | **R.N.05** | | | | X | X | | | | | | | | X | | | | | | | | X |
 
+--Fin entregable 2--
 ## 7. Modelo relacional en 3FN
 
 - Relaciones obtenidas al aplicar la transformación del modelo conceptual.
