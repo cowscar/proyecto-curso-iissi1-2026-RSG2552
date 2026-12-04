@@ -402,11 +402,87 @@ para evitar que dos usuarios adquieran el mismo ejemplar físico a la vez y prev
 --Fin entregable 2--
 ## 7. Modelo relacional en 3FN
 
-- Relaciones obtenidas al aplicar la transformación del modelo conceptual.
+### Convenciones aplicadas y dominios
+
+* Cada entidad del MC se transforma en una relación con su nombre en **plural** y sus atributos con el mismo nombre, omitiendo los atributos derivados (`/reputacionMedia`, `/subtotalItem`, `/importeTotal`, `/subtotalLinea`) para evitar redundancias y mantener 3FN.
+* Se añade a cada relación un identificador de objeto (*surrogate*) con el **sufijo `Id`** como clave primaria (`PK`).
+* En las asociaciones `1:N`, la clave ajena (`FK`) se coloca en la relación del rol `N` (empleando el nombre del rol cuando una entidad participa con distintos papeles respecto a `Usuarios`: `vendedorId`, `compradorId`, `autorId`).
+* En las asociaciones `1:1` con participación opcional (`1` a `0..1`), la clave ajena se coloca en la relación del **rol opcional** (`Certificaciones` y `Valoraciones`) para evitar valores nulos, añadiendo la correspondiente clave alternativa (`AK`) para preservar la multiplicidad máxima `1`.
+* Ninguna asociación del MC tiene la restricción `{ordered}`, por lo que no se requiere añadir atributos de orden.
+
+#### Dominios definidos para los atributos
+
+* **Identificadores (`*Id`):** Entero positivo autogenerado.
+* **`RarezaCarta`:** `{COMUN, INFRECUENTE, RARA, RARA_HOLO, ULTRA_RARA, ILUSTRACION_RARA, ILUSTRACION_ESPECIAL_RARA, HIPER_RARA}`.
+* **`EstadoConservacion`:** `{MINT, NEAR_MINT, LIGHTLY_PLAYED, MODERATELY_PLAYED, HEAVILY_PLAYED, DAMAGED}`.
+* **`IdiomaCarta`:** `{ESPANOL, INGLES, JAPONES, FRANCES, ALEMAN, ITALIANO}`.
+* **`EstadoPublicacion`:** `{ACTIVA, AGOTADA, RETIRADA}`.
+* **`EstadoPedido`:** `{PAGADO, ENVIADO, ENTREGADO, CANCELADO}`.
+* **`EmpresaGrading`:** `{PSA, BGS, CGC}`.
+* **Dominios numéricos acotados:**
+  * `precioUnitario`, `precioUnitarioCongelado`: Real estricto `> 0`.
+  * `stockDisponible`: Entero `>= 0`.
+  * `totalCartasOficiales`, `cantidadSeleccionada`, `cantidadComprada`: Entero `> 0`.
+  * `notaGraduacion`: Real en `[1.0, 10.0]`.
+  * `puntuacion`: Entero en `[1, 5]`.
+* **Dominios temporales y de texto:** Fechas (`Date`), marcas de tiempo (`DateTime`), booleanos (`Boolean`) y cadenas de caracteres (`String`). Todos los atributos son obligatorios (`NOT NULL`), salvo `Pedidos.codigoSeguimiento`, que admite `NULL` por tener multiplicidad `[0..1]` en el MC.
+
+---
+
+### Relaciones obtenidas
+
+```text
+Usuarios (usuarioId, nickname, nombreCompleto, email, passwordHash, direccionPostal, fechaRegistro)
+PK(usuarioId)
+AK(nickname)
+AK(email)
+
+Colecciones (coleccionId, codigoColeccion, nombreColeccion, serie, fechaLanzamiento, totalCartasOficiales)
+PK(coleccionId)
+AK(codigoColeccion)
+
+CartasCatalogo (cartaCatalogoId, coleccionId, nombreCarta, numeroCarta, rareza, tipoCategoria, urlImagenOficial)
+PK(cartaCatalogoId)
+FK(coleccionId)/Colecciones
+AK(coleccionId, numeroCarta)
+
+EjemplaresEnVenta (ejemplarEnVentaId, cartaCatalogoId, vendedorId, estadoConservacion, idioma, precioUnitario, stockDisponible, urlFotografiasReales, fechaPublicacion, estadoPublicacion, esGraduada)
+PK(ejemplarEnVentaId)
+FK(cartaCatalogoId)/CartasCatalogo
+FK(vendedorId)/Usuarios
+
+Certificaciones (certificacionId, ejemplarEnVentaId, empresaCertificadora, codigoCertificacion, notaGraduacion)
+PK(certificacionId)
+FK(ejemplarEnVentaId)/EjemplaresEnVenta
+AK(ejemplarEnVentaId)
+
+ItemsCarrito (itemCarritoId, compradorId, ejemplarEnVentaId, cantidadSeleccionada, fechaAgregado)
+PK(itemCarritoId)
+FK(compradorId)/Usuarios
+FK(ejemplarEnVentaId)/EjemplaresEnVenta
+AK(compradorId, ejemplarEnVentaId)
+
+Pedidos (pedidoId, compradorId, fechaHoraCompra, estadoPedido, direccionEntrega, codigoSeguimiento)
+PK(pedidoId)
+FK(compradorId)/Usuarios
+AK(codigoSeguimiento)
+
+LineasPedido (lineaPedidoId, pedidoId, ejemplarEnVentaId, cantidadComprada, precioUnitarioCongelado)
+PK(lineaPedidoId)
+FK(pedidoId)/Pedidos
+FK(ejemplarEnVentaId)/EjemplaresEnVenta
+AK(pedidoId, ejemplarEnVentaId)
+
+Valoraciones (valoracionId, pedidoId, autorId, puntuacion, comentarioResena, fechaValoracion)
+PK(valoracionId)
+FK(pedidoId)/Pedidos
+FK(autorId)/Usuarios
+AK(pedidoId)
+````
 
 ### 7.1.  Justificación de la estrategia de transformación de jerarquías
 
-- si se identificaron jerarquías en el MC.
+No hemos identificado jerarquías de generalización/especialización, por lo que no se han aplicado estrategias de transformación de jerarquías.
 
 
 ### 8. Matriz de trazabilidad MC/SQL (opcional):
